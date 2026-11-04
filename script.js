@@ -85,6 +85,8 @@ const vocabulary = [
 
 //Sentence-mode questions use the same object shape as vocabulary questions.
 const sentences = [
+    /*
+    Lesson Exam Two
     { answer: 'RẤT VUI ĐƯỢC LÀM QUEN VỚI ÔNG.', clue: 'It is very nice to meet you, sir.' },
     { answer: 'TÔI CŨNG RẤT VUI ĐƯỢC BIẾT ANH.', clue: 'I am also very happy to know you.' },
     { answer: 'TÔI KHỎE, CÁM ƠN BÀ.', clue: 'I am well, thank you, ma’am.' },
@@ -99,7 +101,22 @@ const sentences = [
     { answer: 'ĐÂY LÀ QUYỂN TỪ ĐIỂN.', clue: 'This is a dictionary.' },
     { answer: 'CÁI BÀN NÀY MÀU GÌ?', clue: 'What color is this table?' },
     { answer: 'CÁI BÀN NÀY MÀU TRẮNG.', clue: 'This table is white.' },
-    { answer: 'NAM NÓI TIẾNG GÌ?', clue: 'What language does Nam speak?' }
+    */
+
+    /* Lesson Exam Three */
+    { answer: 'NAM NÓI TIẾNG GÌ?', clue: 'What language does Nam speak?' },
+    { answer: 'TÔI BIẾT TIẾNG VIỆT RẤT ÍT.', clue: 'I know very little Vietnamese.' },
+    { answer: 'NAM CÓ ÍT SÁCH/TIỀN.', clue: 'Nam has few books/little money.' },
+    { answer: 'HỌ RẤT THÍCH XOÀI.', clue: 'They really like mangoes.' },
+    { answer: 'TÔI KHÔNG THÍCH XOÀI LẮM.', clue: 'I don’t really like mangoes.' },
+    { answer: 'TÔI LÀ SINH VIÊN NĂM THỨ NHẤT.', clue: 'I am a first year student.' },
+    { answer: 'BẠN HỌC TIẾNG ANH HAY TIẾNG ĐỨC?', clue: 'Do you study English or German?' },
+    { answer: 'BÀI TẬP NÀY KHÓ HAY DỄ?', clue: 'Is this exercise hard or easy?' },
+    { answer: 'TIẾNG NHẬT KHÓ KHÔNG?', clue: 'Is Japanese difficult?' },
+    { answer: 'TIẾNG NHẬT KHÓ LẮM.', clue: 'Japanese is very difficult.' },
+    { answer: 'ANH ẤY CÓ HAI NGÔI NHÀ ĐẸP.', clue: 'He has two beautiful houses.' },
+    { answer: 'PHIM ẤY THẾ NÀO?', clue: 'How is that movie?' },
+    { answer: 'CÁC BẠN NÓI TIẾNG VIỆT RẤT GIỎI.', clue: 'You all speak Vietnamese very well.' }
 ];
 
 //This parses / formats the TXT file.
