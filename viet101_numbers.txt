@@ -32,4 +32,23 @@
 100 - Một trăm
 101 - Một trăm lẻ một
 105 - Một trăm lẻ năm
-1000 - Một nghìn (hoặc Một ngàn)
+200 - Hai trăm
+201 - Hai trăm lẻ một
+210 - Hai trăm mười
+250 - Hai trăm năm mươi
+305 - Ba trăm lẻ năm
+345 - Ba trăm bốn mươi lăm
+500 - Năm trăm
+999 - Chín trăm chín mươi chín
+1000 - Một nghìn
+1001 - Một nghìn lẻ một
+1234 - Một nghìn hai trăm ba mươi tư
+2000 - Hai nghìn
+2015 - Hai nghìn không trăm mười lăm
+2026 - Hai nghìn không trăm hai mươi sáu
+3000 - Ba nghìn
+5432 - Năm nghìn bốn trăm ba mươi hai
+10000 - Mười nghìn
+20000 - Hai mươi nghìn
+100000 - Một trăm nghìn
+1000000 - Một triệu
