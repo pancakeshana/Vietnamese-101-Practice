@@ -8,4 +8,4 @@ from English to Vietnamese.
 
 This is a student project out of trying times and NEVER malicious intent.
 
-VSCode's copilot AI contributed to the making of script.js.
+VSCode's copilot AI contributed to the making of script.js. Because like anyone who chooses to use AI to write code and barely think about it, I am lazy and unethical.
