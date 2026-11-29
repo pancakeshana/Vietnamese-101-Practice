@@ -104,6 +104,7 @@ const sentences = [
     */
 
     /* Lesson Exam Three */
+    /*
     { answer: 'NAM NÓI TIẾNG GÌ?', clue: 'What language does Nam speak?' },
     { answer: 'TÔI BIẾT TIẾNG VIỆT RẤT ÍT.', clue: 'I know very little Vietnamese.' },
     { answer: 'NAM CÓ ÍT SÁCH/TIỀN.', clue: 'Nam has few books/little money.' },
@@ -116,7 +117,22 @@ const sentences = [
     { answer: 'TIẾNG NHẬT KHÓ LẮM.', clue: 'Japanese is very difficult.' },
     { answer: 'ANH ẤY CÓ HAI NGÔI NHÀ ĐẸP.', clue: 'He has two beautiful houses.' },
     { answer: 'PHIM ẤY THẾ NÀO?', clue: 'How is that movie?' },
-    { answer: 'CÁC BẠN NÓI TIẾNG VIỆT RẤT GIỎI.', clue: 'You all speak Vietnamese very well.' }
+    { answer: 'CÁC BẠN NÓI TIẾNG VIỆT RẤT GIỎI.', clue: 'You all speak Vietnamese very well.' },
+    */
+
+    /* Lesson Exam Four */
+    { answer: 'Ngày mai thứ mấy?', clue: 'What day is it tomorrow?' },
+    { answer: 'Bác bao nhiêu tuổi?', clue: 'How old are you?' },
+    { answer: 'Cháu có mấy quyển/cuốn từ điển?', clue: 'How many dictionaries do you have?' },
+    { answer: 'Khi nào anh thi?', clue: 'When will you take the exam?' },
+    { answer: 'Lâu ngày không gặp.', clue: 'Long time no see.' },
+    { answer: 'Anh thi khi nào?', clue: 'When did you take the exam?' },
+    { answer: 'Ngày một tháng ba năm hai nghìn', clue: '01-03-2000' },
+    { answer: 'Một nghìn không trăm mười lăm', clue: '1015' },
+    { answer: 'Chiếc xe thế nào?', clue: 'How is the car?' },
+    { answer: 'Chiếc xe đẹp lắm.', clue: 'The car is very beautiful.' },
+    { answer: 'Bài 5 ở trang mấy?', clue: 'What page is Lesson 5 on?' },
+    { answer: 'Anh có từ điển không?', clue: 'Do you have a dictionary?' }
 ];
 
 //This parses / formats the TXT file.
@@ -228,88 +244,6 @@ function loadNumbers() {
     return numberLoadPromise;
 }
 
-function parseSentenceBuilderWords(text, fileName) {
-    const words = text.split(/\r?\n/).map((line) => {
-        if (!line.trim()) return null;
-        const [word, translation, thirdPerson] = line.split('|').map((part) => part.trim());
-        if (!word || !translation) {
-            throw new Error(fileName + ' entries must use Vietnamese | English format.');
-        }
-        return { word: word, translation: translation, thirdPerson: thirdPerson || '' };
-    }).filter(Boolean);
-    const uniqueWords = Array.from(new Map(words.map((entry) => [normalize(entry.word), entry])).values());
-    if (uniqueWords.length < 3) {
-        throw new Error(fileName + ' needs at least three distinct words for Sentence Builder.');
-    }
-    return uniqueWords;
-}
-
-function shuffleSentenceBuilderItems(items) {
-    const shuffled = [...items];
-    for (let index = shuffled.length - 1; index > 0; index--) {
-        const swapIndex = Math.floor(Math.random() * (index + 1));
-        [shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]];
-    }
-    return shuffled;
-}
-
-function createSentenceBuilderChoices(words, answer, kind) {
-    const choices = answer === null
-        ? shuffleSentenceBuilderItems(words).slice(0, 3)
-        : [
-            answer,
-            ...shuffleSentenceBuilderItems(words.filter((word) => word.word !== answer.word)).slice(0, 2)
-        ];
-    return shuffleSentenceBuilderItems(choices.map((choice) => ({ ...choice, kind })));
-}
-
-let sentenceBuilderQuestions = null;
-let sentenceBuilderLoadPromise = null;
-
-function loadSentenceBuilderQuestions() {
-    if (sentenceBuilderQuestions) return Promise.resolve(sentenceBuilderQuestions);
-    if (!sentenceBuilderLoadPromise) {
-        const files = [
-            'viet101_pronouns.txt',
-            'viet101_verbs.txt',
-            'viet101_adjectives.txt'
-        ];
-
-        sentenceBuilderLoadPromise = Promise.all(files.map((fileName) => fetch(fileName)
-            .then((response) => {
-                if (!response.ok) {
-                    throw new Error(fileName + ' could not be loaded.');
-                }
-                return response.text();
-            })
-            .then((text) => parseSentenceBuilderWords(text, fileName))))
-            .then(([nouns, verbs, adjectives]) => {
-                const predicates = [
-                    ...verbs.map((word) => ({ ...word, kind: 'Verb' })),
-                    ...adjectives.map((word) => ({ ...word, kind: 'Adjective' }))
-                ];
-                sentenceBuilderQuestions = [];
-
-                nouns.forEach((noun) => {
-                    predicates.forEach((predicate) => {
-                        const choices = [
-                            ...createSentenceBuilderChoices(nouns, noun, 'Noun'),
-                            ...createSentenceBuilderChoices(verbs, predicate.kind === 'Verb' ? predicate : null, 'Verb'),
-                            ...createSentenceBuilderChoices(adjectives, predicate.kind === 'Adjective' ? predicate : null, 'Adjective')
-                        ];
-                        sentenceBuilderQuestions.push({
-                            answer: noun.word + ' ' + predicate.word,
-                            blocks: [],
-                            choices: shuffleSentenceBuilderItems(choices)
-                        });
-                    });
-                });
-                return sentenceBuilderQuestions;
-            });
-    }
-    return sentenceBuilderLoadPromise;
-}
-
 /**
  * A helper function for finding an HTML element by its ID. 
  * This is an arrow function.
@@ -321,8 +255,8 @@ function loadSentenceBuilderQuestions() {
 const $ = (id) => document.getElementById(id);
 
 //Keep the two tab elements in an array so setMode() can update them together.
-const tabs = [$('vocab-tab'), $('sentence-tab'), $('classifier-tab'), $('numbers-tab'), $('builder-tab')];
-const modes = ['vocab', 'sentence', 'classifiers', 'numbers', 'builder'];
+const tabs = [$('vocab-tab'), $('sentence-tab'), $('classifier-tab'), $('numbers-tab')];
+const modes = ['vocab', 'sentence', 'classifiers', 'numbers'];
 
 /**
  * These variables track the quiz between user actions. 
@@ -342,7 +276,6 @@ function questionList() {
     if (mode === 'vocab') return vocabulary;
     if (mode === 'sentence') return sentences;
     if (mode === 'classifiers') return classifierQuestions;
-    if (mode === 'builder') return sentenceBuilderQuestions || [];
     return numberQuestions || [];
 }
 
@@ -358,137 +291,41 @@ function nextQuestion() {
     //If the random pick repeats the previous item, advance one slot instead.
     if (list.length > 1 && index === previousIndex) index = (index + 1) % list.length;
     previousIndex = index;
-    current = mode === 'builder'
-        ? { ...list[index], blocks: [], choices: list[index].choices.map((choice) => ({ ...choice })) }
-        : list[index];
+    current = list[index];
 
     //Reset state and update the page for the new question.
     attempts = 3;
     locked = false;
 
     //Remember, $(ID) refers to the ID in the HTML file.
-    $('mode-label').textContent = mode === 'vocab' ? 'WORD SPELLING' : mode === 'sentence' ? 'SENTENCE TRANSLATION' : mode === 'classifiers' ? 'CLASSIFIER PRACTICE' : mode === 'builder' ? 'SENTENCE BUILDER' : 'NUMBER PRACTICE';
+    $('mode-label').textContent = mode === 'vocab' ? 'WORD SPELLING' : mode === 'sentence' ? 'SENTENCE TRANSLATION' : mode === 'classifiers' ? 'CLASSIFIER PRACTICE' : 'NUMBER PRACTICE';
     $('question-label').textContent = mode === 'vocab'
         ? 'Write the corresponding word in Vietnamese using the given definition.'
         : mode === 'sentence'
             ? 'Translate this sentence into Vietnamese.'
         : mode === 'classifiers'
             ? 'Type the Vietnamese classifier for this object.'
-        : mode === 'builder'
-            ? 'Build a Noun + Verb or Noun + Adjective sentence.'
             : 'Type the number in Vietnamese.';
-    $('question').textContent = mode === 'builder' ? 'Build a sentence' : current.clue;
+    $('question').textContent = current.clue;
     $('meaning').textContent = mode === 'vocab'
         ? 'Yes, accents do matter. Just give it a try.'
         : mode === 'sentence'
             ? 'Use the Vietnamese sentence and punctuation.'
         : mode === 'classifiers'
             ? 'Type the classifier only (for example, cái).'
-        : mode === 'builder'
-            ? 'Select words to see their English translation. Tap a noun, then a verb or adjective. Tap a chosen word again to remove it.'
             : 'Translate the number in letter format.';
-    $('sentence-builder').hidden = mode !== 'builder';
-    $('sentence-blocks').replaceChildren();
-    if (mode === 'builder') renderSentenceBlocks();
     $('answer').value = '';
-    $('answer').hidden = mode === 'builder';
-    $('answer').required = mode !== 'builder';
+    $('answer').hidden = false;
+    $('answer').required = true;
     $('answer').disabled = false;
     $('submit-button').disabled = false;
-    $('submit-button').textContent = mode === 'builder' ? 'Check sentence' : 'Check answer.';
+    $('submit-button').textContent = 'Check answer.';
     $('skip-button').disabled = false;
     $('feedback').textContent = '';
     $('feedback').className = 'feedback';
     $('next-button').hidden = true;
     updateProgress();
-    if (mode !== 'builder') $('answer').focus();
-}
-
-function renderSentenceBlocks() {
-    const container = $('sentence-blocks');
-    container.replaceChildren();
-
-    current.choices.forEach((choice, index) => {
-        const selectionIndex = current.blocks.findIndex((block) => block.choiceIndex === index);
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.className = 'sentence-block';
-        button.disabled = locked;
-        button.setAttribute('aria-pressed', String(selectionIndex >= 0));
-        button.setAttribute('aria-label', choice.kind + ': ' + choice.word + (selectionIndex >= 0 ? ', sentence word ' + (selectionIndex + 1) : ''));
-
-        const kind = document.createElement('span');
-        kind.className = 'sentence-block-kind';
-        kind.textContent = choice.kind;
-        const word = document.createElement('span');
-        word.textContent = choice.word;
-        const order = document.createElement('span');
-        order.className = 'sentence-block-order';
-        order.textContent = selectionIndex >= 0 ? String(selectionIndex + 1) : '';
-        button.append(kind, word, order);
-
-        button.addEventListener('click', () => {
-            if (locked) return;
-            if (selectionIndex >= 0) {
-                current.blocks.splice(selectionIndex, 1);
-                if (current.blocks.length > 0 && current.blocks[0].kind !== 'Noun') current.blocks = [];
-                $('feedback').textContent = '';
-                $('feedback').className = 'feedback';
-            } else if (current.blocks.length === 0 && choice.kind !== 'Noun') {
-                $('feedback').textContent = 'Start with a noun.';
-                $('feedback').className = 'feedback incorrect';
-                return;
-            } else if (current.blocks.length === 1 && choice.kind === 'Noun') {
-                $('feedback').textContent = 'Choose a verb or adjective next.';
-                $('feedback').className = 'feedback incorrect';
-                return;
-            } else if (current.blocks.length >= 2) {
-                $('feedback').textContent = 'Your sentence already has two words. Remove a choice to change it.';
-                $('feedback').className = 'feedback incorrect';
-            } else {
-                current.blocks.push({ ...choice, choiceIndex: index });
-                $('feedback').textContent = '';
-                $('feedback').className = 'feedback';
-            }
-            updateSentenceBuilderTranslation();
-            renderSentenceBlocks();
-        });
-        container.append(button);
-    });
-}
-
-function updateSentenceBuilderTranslation() {
-    let englishTranslation = 'Build a sentence';
-
-    if (current.blocks.length === 1) {
-        englishTranslation = current.blocks[0].translation;
-    } else if (current.blocks.length === 2) {
-        const noun = current.blocks[0];
-        const predicate = current.blocks[1];
-        const isPronoun = ['i', 'you', 'he', 'she', 'we (without the listener)', 'we (with the listener)', 'they'].includes(noun.translation.toLowerCase());
-        const subject = isPronoun ? noun.translation : 'the ' + noun.translation;
-        if (predicate.kind === 'Verb') {
-            const usesThirdPerson = !['i', 'you', 'we (without the listener)', 'we (with the listener)', 'they'].includes(noun.translation.toLowerCase());
-            const verb = usesThirdPerson ? predicate.thirdPerson || predicate.translation : predicate.translation;
-            englishTranslation = subject + ' ' + verb + '.';
-        } else {
-            const linkingVerb = noun.translation.toLowerCase() === 'you' ? ' are ' 
-                    : noun.translation.toLowerCase() === 'i' ? ' am ' 
-                    : noun.translation.toLowerCase() === 'we (without the listener)' ? ' are ' 
-                    : noun.translation.toLowerCase() === 'we (with the listener)' ? ' are ' 
-                    : ' is ';
-            englishTranslation = subject + linkingVerb + predicate.translation + '.';
-        }
-    }
-
-    const capitalizedTranslation = 'English: ' + englishTranslation.charAt(0).toLocaleUpperCase('en') + englishTranslation.slice(1);
-    
-    if (englishTranslation !== 'Build a sentence') {
-        $('question').textContent = capitalizedTranslation;
-    }
-    else {
-        $('question').textContent = 'Build a sentence';
-    }
+    $('answer').focus();
 }
 
 function updateProgress() {
@@ -511,19 +348,6 @@ function normalize(value) {
 function checkAnswer(event) {
     event.preventDefault();
     if (locked) return;
-    if (mode === 'builder') {
-        if (current.blocks.length !== 2) {
-            $('feedback').textContent = 'Select a noun and a verb or adjective in that order.';
-            $('feedback').className = 'feedback incorrect';
-            return;
-        }
-        locked = true;
-        $('feedback').textContent = 'Correct! Well done! Or shall I say, giỏi lắm!';
-        $('feedback').className = 'feedback correct';
-        finishQuestion();
-        return;
-    }
-
     const answer = normalize($('answer').value);
     
     if (!answer) { $('answer').focus(); return; }
@@ -544,7 +368,7 @@ function checkAnswer(event) {
     if (attempts > 0) {
         $('feedback').textContent = 'Not quite. Try again—you have ' + attempts + ' more ' + (attempts === 1 ? 'try' : 'tries') + '.';
         $('feedback').className = 'feedback incorrect';
-        if (mode !== 'builder') $('answer').select();
+        $('answer').select();
     } else {
         locked = true;
         $('feedback').textContent = 'The answer is: ' + current.answer;
@@ -557,7 +381,6 @@ function checkAnswer(event) {
 function finishQuestion() {
     $('answer').disabled = true;
     $('submit-button').disabled = true;
-    if (mode === 'builder') renderSentenceBlocks();
     $('next-button').hidden = false;
     $('next-button').focus();
 }
@@ -623,41 +446,7 @@ async function setMode(nextMode) {
         if (mode !== 'numbers') return;
     }
 
-    if (mode === 'builder' && !sentenceBuilderQuestions) {
-        $('mode-label').textContent = 'SENTENCE BUILDER';
-        $('question-label').textContent = 'Loading word lists…';
-        $('question').textContent = 'Loading…';
-        $('meaning').textContent = 'Choose from three nouns, three verbs, and three adjectives.';
-        $('sentence-builder').hidden = true;
-        $('answer').hidden = true;
-        $('answer').disabled = true;
-        $('submit-button').disabled = true;
-        $('skip-button').disabled = true;
-        $('next-button').hidden = true;
-        $('feedback').textContent = '';
-        $('feedback').className = 'feedback';
-
-        try {
-            await loadSentenceBuilderQuestions();
-        } catch (error) {
-            sentenceBuilderLoadPromise = null;
-            if (mode !== 'builder') return;
-            const message = error instanceof Error ? error.message : 'Please check that the word files are available.';
-            $('feedback').textContent = 'Could not load sentence builder words. ' + message;
-            $('feedback').className = 'feedback incorrect';
-            return;
-        }
-
-        if (mode !== 'builder') return;
-        if (sentenceBuilderQuestions.length === 0) {
-            $('feedback').textContent = 'Add words to the three text files to start building sentences.';
-            $('feedback').className = 'feedback incorrect';
-            return;
-        }
-    }
-
-    $('sentence-builder').hidden = mode !== 'builder';
-    $('answer').hidden = mode === 'builder';
+    $('answer').hidden = false;
     $('answer').disabled = false;
     $('submit-button').disabled = false;
     $('skip-button').disabled = false;
@@ -674,7 +463,6 @@ $('vocab-tab').addEventListener('click', () => setMode('vocab'));
 $('sentence-tab').addEventListener('click', () => setMode('sentence'));
 $('classifier-tab').addEventListener('click', () => setMode('classifiers'));
 $('numbers-tab').addEventListener('click', () => setMode('numbers'));
-$('builder-tab').addEventListener('click', () => setMode('builder'));
 
 //Initialize the page with the first vocabulary question.
 nextQuestion();
